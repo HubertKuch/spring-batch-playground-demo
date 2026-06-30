@@ -4,6 +4,7 @@ import net.datafaker.Faker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedWriter;
@@ -17,6 +18,11 @@ public class DataGeneratorRunner implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(DataGeneratorRunner.class);
     private static final String FILE_PATH = "customers.csv";
     private static final int ROWS_COUNT = 1_000_000;
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    public DataGeneratorRunner(ApplicationEventPublisher applicationEventPublisher) {
+        this.applicationEventPublisher = applicationEventPublisher;
+    }
 
     @Override
     public void run(String... args) throws Exception {
@@ -58,5 +64,7 @@ public class DataGeneratorRunner implements CommandLineRunner {
 
         var endTime = System.currentTimeMillis();
         log.info("Generation finished in {} ms", (endTime - startTime));
+
+        applicationEventPublisher.publishEvent(DatasetGeneratedEvent.class);
     }
 }
