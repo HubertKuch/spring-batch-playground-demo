@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.jooq.jooq-codegen-gradle' version '3.19.18'
+}
+
+group = 'pl.hubertkuch'
+version = '0.0.1-SNAPSHOT'
+description = 'batch-integration-demo'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(26)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-batch'
+    implementation 'org.springframework.boot:spring-boot-starter-integration'
+    implementation 'org.springframework.boot:spring-boot-starter-jooq'
+    implementation 'org.xerial:sqlite-jdbc:3.49.1.0'
+    implementation 'org.springframework.boot:spring-boot-configuration-processor'
+    implementation 'org.springframework.integration:spring-integration-jdbc'
+    implementation 'net.datafaker:datafaker:2.4.2'
+    jooqCodegen 'org.xerial:sqlite-jdbc:3.49.1.0'
+    jooqCodegen 'org.jooq:jooq-meta-extensions:3.19.18'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    testImplementation 'org.springframework.boot:spring-boot-starter-batch-test'
+    testImplementation 'org.springframework.integration:spring-integration-test'
+    runtimeOnly 'org.xerial:sqlite-jdbc'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs += 'src/main/generated'
+        }
+    }
+}
+
+jooq {
+    configuration {
+        generator {
+            name = 'org.jooq.codegen.DefaultGenerator'
+            database {
+                name = 'org.jooq.meta.extensions.ddl.DDLDatabase'
+                properties {
+                    property {
+                        key = 'scripts'
+                        value = 'src/main/resources/schema.sql'
+                    }
+                    property {
+                        key = 'sort'
+                        value = 'semantic'
+                    }
+                }
+            }
+            target {
+                packageName = 'pl.hubertkuch.batchintegrationdemo.jooq'
+                directory = 'src/main/generated'
+            }
+        }
+    }
+}
